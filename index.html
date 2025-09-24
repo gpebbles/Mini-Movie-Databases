@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The Movie Database — Mini</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0f1a;
+      --bg2:#0f1628;
+      --text:#eaf2ff;
+      --muted:#9db0cf;
+      --card:#121a2c;
+      --stroke:#24304b;
+      --accent:#6ab0ff;
+      --accent2:#a2ffcf;
+      --ok:#16d39a;
+      --warn:#ffd166;
+      --danger:#ff6b6b;
+      --chip:#1a2641;
+      --chip-stroke:#2a3b63;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%}
+    body{
+      font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% -10%, #1a2847 0%, transparent 60%),
+        radial-gradient(900px 700px at 110% 10%, #21345f 0%, transparent 55%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+      min-height:100vh;
+    }
+    .wrap{max-width:1100px;margin:48px auto;padding:0 20px}
+    header{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px
+    }
+    .logo{
+      width:38px;height:38px;border-radius:10px;
+      background:linear-gradient(135deg, var(--accent) 0%, #4b79ff 50%, #7cf9ff 100%);
+      box-shadow:0 10px 22px rgba(106,176,255,.35), inset 0 0 12px rgba(255,255,255,.4);
+    }
+    h1{margin:0;font-size:26px;letter-spacing:.2px}
+    .tag{background:#17213a;border:1px solid var(--stroke);color:var(--muted);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:600}
+    .controls{display:flex;flex-wrap:wrap;gap:10px}
+    button{
+      border:none;border-radius:12px;padding:10px 14px;font-weight:800;cursor:pointer;
+      color:#071326;background:var(--accent);box-shadow:0 8px 20px rgba(106,176,255,.25);
+    }
+    button.secondary{
+      background:#1a2a4b;color:#d3e6ff;border:1px solid #2b4372;box-shadow:none
+    }
+
+    .grid{display:grid;gap:18px}
+    @media (min-width:980px){.grid{grid-template-columns:1fr .78fr}}
+
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)) , var(--card);
+      border:1px solid var(--stroke); border-radius:18px; padding:18px; box-shadow:var(--shadow)
+    }
+    .section-title{margin:0 0 12px 0;font-size:18px}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:12px 10px;border-bottom:1px solid var(--stroke);text-align:left;vertical-align:top}
+    th{font-size:12px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+    td small{color:var(--muted)}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{background:var(--chip);border:1px solid var(--chip-stroke);border-radius:999px;padding:5px 9px;font-size:12px;color:#cfe0ff}
+
+    .badges{display:flex;gap:8px;flex-wrap:wrap}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;
+      border:1px solid; background:transparent
+    }
+    .short{color:var(--ok);border-color:rgba(22,211,154,.45); background:rgba(22,211,154,.08)}
+    .critics{color:var(--accent);border-color:rgba(106,176,255,.45); background:rgba(106,176,255,.10)}
+    .no-critics{color:#c7d6f8;border-color:#2b3a60;background:#162038}
+
+    .list{list-style:none;padding:0;margin:6px 0 0 0;display:grid;gap:10px}
+    .list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--stroke);border-radius:12px;background:#0f1831}
+
+    footer{margin-top:22px;color:var(--muted);font-size:14px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>The Movie Database</h1>
+          <div class="tag">“Like Netflix, but much much smaller.”</div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="run-tests">Run Console Tests</button>
+        <button id="toggle-viewed" class="secondary">Toggle Viewed (First Movie)</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- ALL MOVIES -->
+      <section class="card">
+        <h2 class="section-title">All Movies</h2>
+        <table aria-describedby="all-caption">
+          <caption id="all-caption" style="position:absolute;left:-9999px">All movies with attributes and flags</caption>
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Duration</th>
+              <th>Stars</th>
+              <th>Rating</th>
+              <th>Viewed</th>
+              <th>Flags</th>
+            </tr>
+          </thead>
+          <tbody id="movies-table"></tbody>
+        </table>
+      </section>
+
+      <!-- SHORTS + CRITICS -->
+      <aside class="card">
+        <h2 class="section-title">Short Films & Critics’ Picks</h2>
+        <ul id="short-list" class="list"></ul>
+        <p style="color:var(--muted);margin-top:8px">
+          Showing titles under 40 minutes and whether each is a critics’ pick (rating &gt; 4 and not viewed).
+        </p>
+      </aside>
+    </div>
+
+    <footer>
+      <p>This page defines a Movie constructor, implements <code>isShortFilm()</code> and <code>criticsPick()</code>, creates 5 movies, prints to console, and renders short-film titles with critics-pick badges.</p>
+    </footer>
+  </div>
+
+  <script>
+    // ===== Constructor =====
+    function Movie(title, duration, stars, rating, viewed){
+      this.title = title;
+      this.duration = duration;
+      this.stars = stars;
+      this.rating = rating;
+      this.viewed = viewed;
+
+      this.isShortFilm = function(){ return this.duration < 40; };
+      this.criticsPick = function(){ return this.rating > 4 && !this.viewed; };
+    }
+
+    // ===== Movies =====
+    const movies = [
+      new Movie("Toy Story", 81, ["Tom Hanks","Tim Allen"], 4.5, true),
+      new Movie("Piper", 6, ["Ava Acres"], 5, false),
+      new Movie("Inception", 148, ["Leonardo DiCaprio","Tom Hardy"], 5, true),
+      new Movie("The Present", 4, ["Dominik Greger"], 4.8, false),
+      new Movie("Shrek", 90, ["Mike Myers","Eddie Murphy","Cameron Diaz"], 4.2, true),
+    ];
+
+    const $tableBody = document.getElementById("movies-table");
+    const $shortList = document.getElementById("short-list");
+
+    function formatStars(arr){ return '<div class="chips">' + arr.map(s=>`<span class="chip">${s}</span>`).join("") + '</div>'; }
+
+    function rowHTML(m){
+      return `
+        <tr>
+          <td><strong>${m.title}</strong></td>
+          <td>${m.duration} min</td>
+          <td>${formatStars(m.stars)}</td>
+          <td>${m.rating.toFixed(1)} / 5</td>
+          <td><span class="pill">${m.viewed ? "Yes" : "No"}</span></td>
+          <td class="badges">
+            ${m.isShortFilm() ? '<span class="badge short">Short Film</span>' : ""}
+            ${m.criticsPick() ? '<span class="badge critics">Critics’ Pick</span>' : '<span class="badge no-critics">Not Critics’ Pick</span>'}
+          </td>
+        </tr>
+      `;
+    }
+
+    function renderTable(list = movies){
+      $tableBody.innerHTML = list.map(rowHTML).join("");
+    }
+
+    function renderShorts(list = movies){
+      const shorts = list.filter(m=>m.isShortFilm());
+      $shortList.innerHTML = shorts.map(m=>`
+        <li>
+          <div>
+            <div style="font-weight:800">${m.title}</div>
+            <small>${m.duration} min • Rating: ${m.rating.toFixed(1)} / 5</small>
+          </div>
+          <div class="badges">
+            ${m.criticsPick() ? '<span class="badge critics">Critics’ Pick</span>' : '<span class="badge no-critics">Not Critics’ Pick</span>'}
+          </div>
+        </li>
+      `).join("");
+    }
+
+    function runConsoleTests(){
+      console.clear();
+      console.log("=== Movie Database: Console Tests ===");
+      movies.forEach(m=>{
+        console.log("Title:", m.title);
+        console.log("Short Film?", m.isShortFilm());
+        console.log("Critics Pick?", m.criticsPick());
+        console.log("-------------------------");
+      });
+      const shortTitles = movies.filter(m=>m.isShortFilm()).map(m=>m.title);
+      console.log("Short Films:", shortTitles);
+      console.log("=== End ===");
+    }
+
+    document.getElementById("toggle-viewed").addEventListener("click", ()=>{
+      movies[0].viewed = !movies[0].viewed;
+      renderTable();
+      renderShorts();
+    });
+
+    document.getElementById("run-tests").addEventListener("click", ()=>{
+      runConsoleTests();
+      alert("Console tests ran — open DevTools console to see output.");
+    });
+
+    renderTable(); renderShorts(); runConsoleTests();
+  </script>
+</body>
+</html>
+
